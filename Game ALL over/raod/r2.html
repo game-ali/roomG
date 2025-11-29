@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Curved Road Car Animation</title>
+  <style>
+    body {
+      margin: 0;
+      background: #e0e0e0;
+      font-family: sans-serif;
+    }
+
+    #map {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .car {
+      width: 40px;
+      height: 40px;
+      background: url('https://maps.google.com/mapfiles/kml/shapes/cabs.png') no-repeat center;
+      background-size: contain;
+      position: absolute;
+      offset-path: path("M100,300 C200,100 400,100 500,300 S800,500 900,300");
+      offset-rotate: auto;
+      offset-distance: 0%;
+      transition: offset-distance 6s linear;
+    }
+
+    #startBtn {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      padding: 10px 20px;
+      background-color: #fff;
+      border: 2px solid #333;
+      font-weight: bold;
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    .road-path {
+      fill: none;
+      stroke: #333;
+      stroke-width: 40;
+      stroke-linecap: round;
+    }
+  </style>
+</head>
+<body>
+  <div id="map">
+    <button id="startBtn">Start Car</button>
+    <svg viewBox="0 0 1000 600">
+      <path class="road-path" d="M100,300 C200,100 400,100 500,300 S800,500 900,300" />
+    </svg>
+    <div class="car" id="car"></div>
+  </div>
+
+  <script>
+    const car = document.getElementById('car');
+    const startBtn = document.getElementById('startBtn');
+
+    startBtn.addEventListener('click', () => {
+      car.style.offsetDistance = '100%';
+    });
+  </script>
+</body>
+</html>

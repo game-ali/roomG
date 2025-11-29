@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSS Shapes Showcase</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #f0f0f0;
+      font-family: sans-serif;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+    }
+
+    .shape {
+      width: 150px;
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 14px;
+      text-align: center;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    }
+
+    /* Circle with radial gradient */
+    .circle {
+      border-radius: 50%;
+      background: radial-gradient(circle, black, brown 50px, black);
+    }
+
+    /* Ellipse with radial gradient */
+    .ellipse {
+      border-radius: 50% / 30%;
+      background: radial-gradient(ellipse, black, brown 50px, black);
+    }
+
+    /* Triangle using borders */
+    .triangle {
+      width: 0;
+      height: 0;
+      border-left: 75px solid transparent;
+      border-right: 75px solid transparent;
+      border-bottom: 150px solid #8b0000;
+      background: none;
+      color: black;
+      box-shadow: none;
+    }
+
+    /* Square with gradient */
+    .square {
+      background: radial-gradient(circle at center, #333, #999);
+    }
+
+    /* Hexagon using clip-path */
+    .hexagon {
+      background: linear-gradient(to right, #444, #888);
+      clip-path: polygon(
+        50% 0%, 100% 25%, 100% 75%,
+        50% 100%, 0% 75%, 0% 25%
+      );
+    }
+
+    /* Star using clip-path */
+    .star {
+      background: linear-gradient(to bottom right, gold, orange);
+      clip-path: polygon(
+        50% 0%, 61% 35%, 98% 35%, 68% 57%,
+        79% 91%, 50% 70%, 21% 91%, 32% 57%,
+        2% 35%, 39% 35%
+      );
+    }
+
+    /* Cloud shape using multiple shadows */
+    .cloud {
+      background: #fff;
+      border-radius: 50%;
+      width: 100px;
+      height: 60px;
+      box-shadow: 60px 0 #fff, 30px -20px #fff;
+      color: black;
+      box-shadow: none;
+    }
+
+    /* Heart shape using clip-path */
+    .heart {
+      background: red;
+      clip-path: polygon(
+        50% 15%, 61% 0%, 100% 0%, 100% 40%,
+        50% 100%, 0% 40%, 0% 0%, 39% 0%
+      );
+    }
+  </style>
+</head>
+<body>
+  <div class="shape circle">Circle</div>
+  <div class="shape ellipse">Ellipse</div>
+  <div class="shape triangle"></div>
+  <div class="shape square">Square</div>
+  <div class="shape hexagon">Hexagon</div>
+  <div class="shape star">Star</div>
+  <div class="shape cloud"></div>
+  <div class="shape heart">Heart</div>
+</body>
+</html>

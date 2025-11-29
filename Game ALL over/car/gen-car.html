@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Anime Car Generator</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #1e1e2f, #2c2c3f);
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    input, button {
+      padding: 10px;
+      margin: 10px;
+      font-size: 16px;
+      border-radius: 5px;
+      border: none;
+    }
+
+    input {
+      width: 300px;
+    }
+
+    button {
+      background-color: #ff5c5c;
+      color: white;
+      cursor: pointer;
+    }
+
+    canvas {
+      margin-top: 20px;
+      border: 2px solid #fff;
+      background-color: #222;
+    }
+  </style>
+</head>
+<body>
+  <h1>🚘 Anime Car Generator</h1>
+  <input type="text" id="partsInput" placeholder="Enter car parts (e.g. spoiler, neon)">
+  <button onclick="generateCar()">Generate</button>
+  <button onclick="downloadGIF()">Download Motion</button>
+  <canvas id="carCanvas" width="500" height="300"></canvas>
+
+  <!-- GIF.js library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.min.js"></script>
+
+  <script>
+    const canvas = document.getElementById('carCanvas');
+    const ctx = canvas.getContext('2d');
+    let currentParts = [];
+
+    function drawCar(parts, bounceOffset = 0) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Base car body
+      ctx.fillStyle = '#444';
+      ctx.fillRect(100, 150 - bounceOffset, 300, 100);
+
+      // Wheels
+      ctx.fillStyle = '#000';
+      ctx.beginPath();
+      ctx.arc(150, 250 - bounceOffset, 25, 0, Math.PI * 2);
+      ctx.arc(350, 250 - bounceOffset, 25, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Add parts
+      parts.forEach(part => {
+        if (part.includes('spoiler')) {
+          ctx.fillStyle = '#222';
+          ctx.fillRect(380, 130 - bounceOffset, 40, 10);
+        }
+        if (part.includes('neon')) {
+          ctx.strokeStyle = 'lime';
+          ctx.lineWidth = 5;
+          ctx.strokeRect(100, 150 - bounceOffset, 300, 100);
+        }
+        if (part.includes('turbo')) {
+          ctx.fillStyle = 'orange';
+          ctx.beginPath();
+          ctx.arc(250, 140 - bounceOffset, 15, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+    }
+
+    function generateCar() {
+      const input = document.getElementById('partsInput').value;
+      currentParts = input.toLowerCase().split(',').map(p => p.trim());
+      drawCar(currentParts);
+    }
+
+    function downloadGIF() {
+      if (currentParts.length === 0) {
+        alert('Please generate a car first!');
+        return;
+      }
+
+      const gif = new GIF({
+        workers: 2,
+        quality: 10,
+        width: canvas.width,
+        height: canvas.height
+      });
+
+      let bounceFrames = [0, 5, 10, 5, 0, -5, -10, -5, 0];
+
+      bounceFrames.forEach(offset => {
+        drawCar(currentParts, offset);
+        gif.addFrame(canvas, {copy: true, delay: 100});
+      });
+
+      gif.on('finished', function(blob) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'anime_car.gif';
+        a.click();
+      });
+
+      gif.render();
+    }
+  </script>
+</body>
+</html>

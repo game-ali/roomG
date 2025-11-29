@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PulseLine Express: City Delivery</title>
+  <style>
+    body { background: #222; margin:0; font-family: 'Segoe UI', sans-serif; }
+    #gameArea {
+      position: relative;
+      width: 900px;
+      height: 600px;
+      margin: 32px auto;
+      background: linear-gradient(#d6eaf8 60%, #aab7b8 100%);
+      border: 3px solid #333;
+      overflow: hidden;
+      box-shadow: 0 8px 32px #0007;
+    }
+    .road { position: absolute; background: #666; }
+    .intersection { background: #888; }
+    .building { position: absolute; background: #34495e; border-radius: 8px; box-shadow: 0 8px 18px #0002;}
+    #HQ { background: #1abc9c; border: 3px solid #fff; }
+    #Tower { background: #f1c40f; border: 3px solid #fff; }
+    .vehicle {
+      position: absolute;
+      width: 38px; height: 26px;
+      background: #e67e22;
+      border-radius: 6px 14px 14px 6px;
+      box-shadow: 0 2px 12px #000a;
+      transition: top .15s, left .15s;
+      z-index: 2;
+    }
+    #jaySprite {
+      width: 38px; height: 26px;
+      background: url("https://raw.githubusercontent.com/game-ali/S/main/car-sprite.png") 0 0/38px 26px;
+      image-rendering: pixelated;
+      position: absolute; left:0; top:0;
+    }
+    /* GPS line */
+    #gpsLine { position: absolute; width: 900px; height: 600px; pointer-events: none; z-index:10;}
+    /* Obstacles */
+    .obstacle { position: absolute; border-radius: 7px; z-index:3; }
+    .traffic { background: #c0392b; width: 88px; height: 26px; box-shadow: 0 0 18px #c0392b80; }
+    .construction { background: repeating-linear-gradient(135deg,#f39c12 0 8px,#fff 8px 16px); width: 60px; height: 30px; border:2px dashed #fff;}
+    .police { background: #2980b9; width: 60px; height: 28px; border:3px solid #fff;}
+    /* Pedestrians and vehicles */
+    .pedestrian {
+      position: absolute;
+      width: 18px; height: 24px;
+      background: #7ed6df;
+      border-radius: 5px;
+      box-shadow: 0 2px 8px #0006;
+      animation: walkPed 1.2s infinite alternate;
+      z-index:2;
+    }
+    @keyframes walkPed {
+      0% {left:0;}
+      100% {left:5px;}
+    }
+    .otherCar {
+      position: absolute;
+      width: 36px; height: 24px;
+      background: #b2babb;
+      border-radius: 6px;
+      box-shadow: 0 2px 10px #0005;
+      z-index:2;
+    }
+    /* Weather overlays */
+    #weatherOverlay {
+      position: absolute;
+      left:0; top:0;
+      width:900px; height:600px;
+      pointer-events: none;
+      z-index: 20;
+      mix-blend-mode: screen;
+      display: none;
+    }
+    /* UI */
+    #ui { position:absolute; left:0; top:0; width:100%; z-index:30; }
+    #gps { position:absolute; left:680px; top:10px; width:200px; height:140px; background:#333c; color:#fff; border-radius:7px; font-size:1.03em; padding:12px;}
+    #package { position:absolute; left:10px; top:10px; background:#fff3; color:#222; border-radius:7px; font-size:1.03em; padding:12px;}
+    #clock { position:absolute; left:10px; top:58px; background:#fff3; color:#222; border-radius:7px; font-size:1.03em; padding:12px;}
+    #dialogue { position:absolute; left:200px; top:480px; background: #333c; color:#fff; font-size:1.1em; border-radius:7px; padding:15px 25px; min-width:360px; display:none; z-index:31; }
+    #endings { position:absolute; top:220px; left:220px; background:#fff8; color:#222; font-size:1.4em; border-radius:13px; padding:28px 36px; text-align:center; display:none; z-index:100; box-shadow:0 2px 20px #0002;}
+  </style>
+</head>
+<body>
+  <div id="gameArea">
+    <!-- City Map -->
+    <div class="road" style="top: 140px; left: 0px; width: 900px; height: 38px;"></div>
+    <div class="road" style="top: 340px; left: 0px; width: 900px; height: 38px;"></div>
+    <div class="road" style="top: 0px; left: 210px; width: 38px; height: 600px;"></div>
+    <div class="road" style="top: 0px; left: 420px; width: 38px; height: 600px;"></div>
+    <div class="intersection" style="position:absolute; left:210px;top:140px;width:38px;height:38px;"></div>
+    <div class="intersection" style="position:absolute; left:420px;top:140px;width:38px;height:38px;"></div>
+    <div class="intersection" style="position:absolute; left:210px;top:340px;width:38px;height:38px;"></div>
+    <div class="intersection" style="position:absolute; left:420px;top:340px;width:38px;height:38px;"></div>
+    <!-- Buildings -->
+    <div id="HQ" class="building" style="left: 50px; top: 80px; width: 80px; height: 60px;"><span style="color:#fff;font-weight:bold;position:absolute;top:18px;left:10px;">PulseLine HQ</span></div>
+    <div id="Tower" class="building" style="left: 770px; top: 400px; width: 80px; height: 80px;"><span style="color:#222;font-weight:bold;position:absolute;top:25px;left:10px;">Skyview Tower</span></div>
+    <!-- Obstacles -->
+    <div id="traffic1" class="obstacle traffic" style="left:320px;top:140px;"></div>
+    <div id="construction1" class="obstacle construction" style="left:440px;top:340px;"></div>
+    <div id="police1" class="obstacle police" style="left:210px;top:220px;"></div>
+    <!-- Pedestrians -->
+    <div id="ped1" class="pedestrian" style="left:120px;top:320px;"></div>
+    <div id="ped2" class="pedestrian" style="left:520px;top:170px;"></div>
+    <!-- Other vehicles -->
+    <div id="car1" class="otherCar" style="left:260px;top:360px;"></div>
+    <div id="car2" class="otherCar" style="left:620px;top:140px;"></div>
+    <!-- Player vehicle -->
+    <div id="jay" class="vehicle" style="left:80px;top:110px;">
+      <div id="jaySprite"></div>
+    </div>
+    <!-- GPS Route -->
+    <canvas id="gpsLine" width="900" height="600"></canvas>
+    <!-- Weather -->
+    <canvas id="weatherOverlay"></canvas>
+    <!-- UI -->
+    <div id="ui">
+      <div id="gps">GPS: Route to Skyview Tower.<br>Estimated Time: <span id="gpsTime">--</span><br><span id="gpsHint"></span></div>
+      <div id="package">Package Integrity: <span id="packageVal">100</span>%</div>
+      <div id="clock">Time Left: <span id="clockVal">300</span>s</div>
+      <div id="dialogue"></div>
+      <div id="endings"></div>
+    </div>
+  </div>
+  <audio id="cityAmb" src="https://cdn.pixabay.com/audio/2022/10/16/audio_12e178c3be.mp3" loop></audio>
+  <audio id="horn" src="https://cdn.pixabay.com/audio/2023/01/26/audio_124807f2d7.mp3"></audio>
+  <script>
+    // --- Game State ---
+    let jay = document.getElementById('jay');
+    let jaySprite = document.getElementById('jaySprite');
+    let packageVal = document.getElementById('packageVal');
+    let clockVal = document.getElementById('clockVal');
+    let gpsTime = document.getElementById('gpsTime');
+    let gpsHint = document.getElementById('gpsHint');
+    let dialogue = document.getElementById('dialogue');
+    let endings = document.getElementById('endings');
+    let weatherOverlay = document.getElementById('weatherOverlay');
+    let gpsLine = document.getElementById('gpsLine');
+    let cityAmb = document.getElementById('cityAmb');
+    let horn = document.getElementById('horn');
+    let HQ = document.getElementById('HQ');
+    let Tower = document.getElementById('Tower');
+
+    // --- Initial Jay position (HQ) ---
+    let jayState = {
+      x: 80, y: 110, dir: 'right',
+      speed: 0,
+      maxSpeed: 7,
+      angle: 0,
+      integrity: 100,
+      timer: 300,
+      delivered: false,
+      weather: 'clear',
+      inTraffic: false,
+      inConstruction: false,
+      inPolice: false,
+      gpsRerouted: false
+    };
+
+    // --- City ambient sounds ---
+    cityAmb.volume = 0.25;
+    cityAmb.play();
+
+    // --- Weather System ---
+    function setWeather(type) {
+      jayState.weather = type;
+      weatherOverlay.style.display = type === 'clear' ? 'none' : 'block';
+      let ctx = weatherOverlay.getContext('2d');
+      ctx.clearRect(0,0,900,600);
+      if(type === 'rain') {
+        for(let i=0;i<60;i++){
+          ctx.strokeStyle = '#3498db88';
+          ctx.beginPath();
+          ctx.moveTo(Math.random()*900,Math.random()*600);
+          ctx.lineTo(Math.random()*900,Math.random()*600+16);
+          ctx.stroke();
+        }
+      } else if(type === 'fog') {
+        for(let i=0; i<8; i++) {
+          ctx.fillStyle = '#aab7b866';
+          ctx.beginPath();
+          ctx.arc(Math.random()*900,Math.random()*600,80+Math.random()*40,0,2*Math.PI);
+          ctx.fill();
+        }
+      }
+    }
+    function randomWeather() {
+      let weathers = ['clear','rain','fog'];
+      let next = weathers[Math.floor(Math.random()*weathers.length)];
+      setWeather(next);
+      setTimeout(randomWeather, 70000 + Math.random()*40000);
+    }
+    setTimeout(randomWeather, 15000); // Weather changes
+
+    // --- GPS Route Drawing ---
+    function drawGPSRoute() {
+      let ctx = gpsLine.getContext('2d');
+      ctx.clearRect(0,0,900,600);
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = "#27ae60";
+      ctx.shadowColor = "#27ae6077";
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      // Start at Jay, end at Tower, with a dynamic reroute if obstacle
+      let sx = jayState.x+19, sy = jayState.y+13;
+      let tx = 810, ty = 440;
+      if(jayState.gpsRerouted) {
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(420, sy);
+        ctx.lineTo(420, 340);
+        ctx.lineTo(tx, ty);
+      } else {
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(420, sy); // main road
+        ctx.lineTo(420, 340);
+        ctx.lineTo(tx, ty);
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      // Estimate time
+      let dist = Math.abs(sx-420)+Math.abs(sy-340)+Math.abs(420-tx)+Math.abs(340-ty);
+      let timeEst = Math.floor(dist/6) + (jayState.inTraffic?40:0) + (jayState.inConstruction?25:0) + (jayState.weather=='rain'?18:0) + (jayState.weather=='fog'?12:0);
+      gpsTime.innerText = timeEst + "s";
+      gpsHint.innerText = jayState.gpsRerouted ? "GPS rerouted due to obstacles." : "";
+    }
+    drawGPSRoute();
+
+    // --- Movement Controls ---
+    let keys = {};
+    document.addEventListener('keydown', function(e){
+      keys[e.key] = true;
+      if(e.key === ' ' && !jayState.delivered) horn.play();
+    });
+    document.addEventListener('keyup', function(e){
+      keys[e.key] = false;
+    });
+
+    // --- Main Game Loop ---
+    let lastTime = 0;
+    function gameLoop(ts) {
+      if(jayState.delivered) return;
+      // Time system
+      if(lastTime !== 0) {
+        let dt = (ts-lastTime)/1000;
+        jayState.timer -= dt;
+        clockVal.innerText = Math.max(0, Math.floor(jayState.timer));
+        if(jayState.timer <= 0) { endGame("Time's up! Delivery failed."); return; }
+      }
+      lastTime = ts;
+      // Movement input
+      let move = 0, turn = 0;
+      if(keys['ArrowUp']||keys['w']) move = 1;
+      if(keys['ArrowDown']||keys['s']) move = -0.7;
+      if(keys['ArrowLeft']||keys['a']) turn = -1;
+      if(keys['ArrowRight']||keys['d']) turn = 1;
+      // Weather affects speed
+      let weatherFactor = jayState.weather==='rain'?0.75: jayState.weather==='fog'?0.83:1;
+
+      // Accelerate and turn
+      jayState.speed += move*0.4*weatherFactor;
+      jayState.speed *= 0.97; // friction
+      jayState.speed = Math.max(-2, Math.min(jayState.maxSpeed*weatherFactor, jayState.speed));
+      jayState.angle += turn * (jayState.speed>0?2.3:1.2);
+      // Move Jay
+      jayState.x += Math.cos(jayState.angle*Math.PI/180)*jayState.speed;
+      jayState.y += Math.sin(jayState.angle*Math.PI/180)*jayState.speed;
+      // Boundaries
+      jayState.x = Math.max(0, Math.min(900-38, jayState.x));
+      jayState.y = Math.max(0, Math.min(600-26, jayState.y));
+      jay.style.left = jayState.x+"px";
+      jay.style.top = jayState.y+"px";
+      jay.style.transform = `rotate(${jayState.angle}deg)`;
+      jaySprite.style.transform = `rotate(${jayState.angle}deg)`;
+
+      // --- Collisions/Obstacles ---
+      // Traffic
+      let traffic = document.getElementById('traffic1');
+      if(isCollide(jay, traffic)) {
+        if(!jayState.inTraffic) {
+          showDialogue("Traffic jam! GPS rerouting...");
+          jayState.inTraffic = true; jayState.gpsRerouted = true;
+          jayState.speed *= 0.5;
+          damagePackage(10);
+          drawGPSRoute();
+        }
+      } else { jayState.inTraffic=false; }
+
+      // Construction
+      let construction = document.getElementById('construction1');
+      if(isCollide(jay, construction)) {
+        if(!jayState.inConstruction) {
+          showDialogue("Road construction! Slowing down...");
+          jayState.inConstruction=true;
+          jayState.speed *= 0.6;
+          damagePackage(5);
+        }
+      } else { jayState.inConstruction=false; }
+
+      // Police
+      let police = document.getElementById('police1');
+      if(isCollide(jay, police)) {
+        if(!jayState.inPolice) {
+          showDialogue("Police checkpoint! Stopped for inspection.");
+          jayState.inPolice=true;
+          jayState.speed *= 0.25;
+          damagePackage(2);
+          jayState.timer -= 10;
+        }
+      } else { jayState.inPolice=false; }
+
+      // Weather damages
+      if(jayState.weather === 'rain' && Math.random()<0.01) damagePackage(1);
+      if(jayState.weather === 'fog' && Math.random()<0.01) damagePackage(0.7);
+
+      // Pedestrians
+      let ped1 = document.getElementById('ped1'), ped2 = document.getElementById('ped2');
+      if(isCollide(jay, ped1) || isCollide(jay, ped2)) {
+        showDialogue("Watch out for pedestrians!");
+        damagePackage(8);
+      }
+      // Other vehicles
+      let car1 = document.getElementById('car1'), car2 = document.getElementById('car2');
+      if(isCollide(jay, car1) || isCollide(jay, car2)) {
+        showDialogue("Minor collision with another vehicle!");
+        damagePackage(6);
+      }
+
+      // Reckless driving damages
+      if(Math.abs(jayState.speed)>5 && Math.abs(turn)>0.5) {
+        damagePackage(0.5);
+      }
+
+      // --- Delivery Check ---
+      let TowerRect = Tower.getBoundingClientRect();
+      let jayRect = jay.getBoundingClientRect();
+      if(jayRect.left > TowerRect.left-24 && jayRect.top > TowerRect.top-24 && !jayState.delivered) {
+        jayState.delivered=true;
+        let result = "";
+        if(jayState.integrity>75 && jayState.timer>60) result="Perfect delivery! Well done Jay!";
+        else if(jayState.integrity>0) result="Delivered, but package was damaged or delayed.";
+        else result="Package destroyed on arrival!";
+        endGame(result);
+        return;
+      }
+
+      // --- UI Update ---
+      packageVal.innerText = Math.floor(jayState.integrity);
+      drawGPSRoute();
+
+      requestAnimationFrame(gameLoop);
+    }
+    requestAnimationFrame(gameLoop);
+
+    // --- Helper Functions ---
+    function isCollide(a, b){
+      let ar = a.getBoundingClientRect(), br = b.getBoundingClientRect();
+      return !(ar.right < br.left || ar.left > br.right || ar.bottom < br.top || ar.top > br.bottom);
+    }
+    function damagePackage(val) {
+      jayState.integrity -= val;
+      if(jayState.integrity <= 0) endGame("Package destroyed! Delivery failed.");
+      packageVal.innerText = Math.floor(jayState.integrity);
+    }
+    function showDialogue(text) {
+      dialogue.innerText = text;
+      dialogue.style.display="block";
+      setTimeout(()=>{dialogue.style.display="none";}, 2400);
+    }
+    function endGame(msg) {
+      endings.innerText = msg;
+      endings.style.display="block";
+      dialogue.style.display="none";
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Scroll Test</title>
+  <style>
+    body {
+      width: 5000px;  /* Very wide */
+      height: 5000px; /* Very tall */
+      background: linear-gradient(to bottom right, #f0f0f0, #c0c0c0);
+    }
+    .scroll-box {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      background: white;
+      padding: 10px;
+      border: 1px solid #ccc;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-box">
+    <button onclick="scrollDown()">Scroll Down</button>
+    <button onclick="scrollUp()">Scroll Up</button>
+    <button onclick="scrollRight()">Scroll Right</button>
+    <button onclick="scrollLeft()">Scroll Left</button>
+  </div>
+
+  <script>
+    function scrollDown() {
+      window.scrollBy({ top: 1000, behavior: 'smooth' });
+    }
+
+    function scrollUp() {
+      window.scrollBy({ top: -1000, behavior: 'smooth' });
+    }
+
+    function scrollRight() {
+      window.scrollBy({ left: 1000, behavior: 'smooth' });
+    }
+
+    function scrollLeft() {
+      window.scrollBy({ left: -1000, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>

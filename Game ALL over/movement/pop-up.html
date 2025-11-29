@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pop-Up Menu</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 50px;
+    }
+
+    .menu-container {
+      position: relative;
+      display: inline-block;
+    }
+
+    #menuToggle {
+      cursor: pointer;
+      padding: 10px 15px;
+      font-size: 18px;
+      background-color: #333;
+      color: white;
+      border: none;
+      border-radius: 5px;
+    }
+
+    .popup {
+      position: absolute;
+      top: 45px;
+      right: 0;
+      background-color: white;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      width: 160px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      z-index: 100;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .popup ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .popup li a {
+      display: block;
+      padding: 10px;
+      text-decoration: none;
+      color: #333;
+    }
+
+    .popup li a:hover {
+      background-color: #f0f0f0;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="menu-container">
+    <button id="menuToggle">☰ Menu</button>
+    <div id="popupMenu" class="popup hidden">
+      <ul>
+        <li><a href="#">Home</a></li>
+        <li><a href="#">Projects</a></li>
+        <li><a href="#">About</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    const toggleBtn = document.getElementById('menuToggle');
+    const popupMenu = document.getElementById('popupMenu');
+
+    toggleBtn.addEventListener('click', () => {
+      popupMenu.classList.toggle('hidden');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!popupMenu.contains(e.target) && !toggleBtn.contains(e.target)) {
+        popupMenu.classList.add('hidden');
+      }
+    });
+  </script>
+
+</body>
+</html>

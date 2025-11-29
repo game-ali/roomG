@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rotate Screen Prompt</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: sans-serif;
+      background: #111;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      text-align: center;
+    }
+
+    #prompt {
+      background: #222;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px #000;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      font-size: 16px;
+      background: #00bcd4;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      color: black;
+    }
+
+    button:hover {
+      background: #0097a7;
+    }
+  </style>
+</head>
+<body>
+  <div id="prompt">
+    <h2>Rotate Screen</h2>
+    <p>For the best experience, please rotate your device to landscape mode.</p>
+    <button onclick="enableRotation()">Accept & Rotate</button>
+  </div>
+
+  <script>
+    async function enableRotation() {
+      try {
+        // Request fullscreen
+        if (document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        }
+
+        // Lock orientation (only works in fullscreen on supported devices)
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock('landscape');
+        }
+
+        document.getElementById('prompt').innerHTML = "<h2>Orientation Locked</h2><p>You can now enjoy the full experience in landscape mode.</p>";
+      } catch (err) {
+        document.getElementById('prompt').innerHTML = "<h2>Rotation Failed</h2><p>Your browser may not support orientation locking.</p>";
+        console.error(err);
+      }
+    }
+  </script>
+  
+</body>
+</html>

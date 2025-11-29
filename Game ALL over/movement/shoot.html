@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Gun Shooting Game</title>
+  <style>
+    body {
+      text-align: center;
+      font-family: Arial, sans-serif;
+      margin-top: 40px;
+    }
+
+    #gameArea {
+      width: 600px;
+      height: 300px;
+      border: 2px solid #333;
+      margin: auto;
+      position: relative;
+      background-color: #f0f0f0;
+      overflow: hidden;
+    }
+
+    .bullet {
+      width: 10px;
+      height: 10px;
+      background-color: red;
+      border-radius: 50%;
+      position: absolute;
+      top: 140px;
+      left: 0;
+      animation: moveBullet 1s linear forwards;
+    }
+
+    @keyframes moveBullet {
+      to {
+        left: 600px;
+      }
+    }
+
+    select, button {
+      margin: 10px;
+      padding: 10px;
+      font-size: 16px;
+    }
+
+    .controls {
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<h2>🔫 Choose Your Gun & Shoot</h2>
+
+<div class="controls">
+  <label for="gunSelector">Select Gun Type:</label>
+  <select id="gunSelector">
+    <option value="pistol">Pistol</option>
+    <option value="rifle">Rifle</option>
+    <option value="shotgun">Shotgun</option>
+  </select>
+</div>
+
+<div class="controls">
+  <button onclick="shootFast()">Shoot Fast</button>
+  <button onclick="shootThree()">Shoot 3 Bullets</button>
+  <button onclick="shootTwo()">Shoot 2 Bullets</button>
+</div>
+
+<div id="gameArea"></div>
+
+<!-- Sound Effects -->
+<audio id="soundFast" src="b1.mp3" preload="auto"></audio>
+<audio id="soundThree" src="b2.mp3" preload="auto"></audio>
+<audio id="soundTwo" src="b3.mp3" preload="auto"></audio>
+
+<script>
+  const gameArea = document.getElementById("gameArea");
+  const soundFast = document.getElementById("soundFast");
+  const soundThree = document.getElementById("soundThree");
+  const soundTwo = document.getElementById("soundTwo");
+
+  function createBullet(offsetY = 0, color = "red") {
+    const bullet = document.createElement("div");
+    bullet.className = "bullet";
+    bullet.style.top = (140 + offsetY) + "px";
+    bullet.style.backgroundColor = color;
+    gameArea.appendChild(bullet);
+
+    setTimeout(() => bullet.remove(), 1000);
+  }
+
+  function getGunColor() {
+    const gunType = document.getElementById("gunSelector").value;
+    switch (gunType) {
+      case "pistol": return "red";
+      case "rifle": return "blue";
+      case "shotgun": return "green";
+      default: return "red";
+    }
+  }
+
+  function shootFast() {
+    const color = getGunColor();
+    soundFast.play();
+    let count = 0;
+    const interval = setInterval(() => {
+      createBullet(0, color);
+      count++;
+      if (count >= 10) clearInterval(interval);
+    }, 100);
+  }
+
+  function shootThree() {
+    const color = getGunColor();
+    soundThree.play();
+    createBullet(-20, color);
+    createBullet(0, color);
+    createBullet(20, color);
+  }
+
+  function shootTwo() {
+    const color = getGunColor();
+    soundTwo.play();
+    createBullet(-10, color);
+    createBullet(10, color);
+  }
+</script>
+
+</body>
+</html>

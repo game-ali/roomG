@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Human Animation with Gun</title>
+  <style>
+    body {
+      text-align: center;
+      font-family: sans-serif;
+      margin-top: 40px;
+    }
+
+    #stage {
+      width: 600px;
+      height: 300px;
+      margin: auto;
+      position: relative;
+      background-color: #eef;
+      border: 2px solid #333;
+      overflow: hidden;
+    }
+
+    .human {
+      position: absolute;
+      top: 150px;
+      left: 50px;
+      width: 40px;
+      height: 100px;
+    }
+
+    .head {
+      width: 30px;
+      height: 30px;
+      background-color: peachpuff;
+      border-radius: 50%;
+      margin: auto;
+    }
+
+    .body {
+      width: 10px;
+      height: 50px;
+      background-color: #333;
+      margin: auto;
+    }
+
+    .legs {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 5px;
+    }
+
+    .leg {
+      width: 5px;
+      height: 20px;
+      background-color: #333;
+    }
+
+    .gun {
+      position: absolute;
+      top: 180px;
+      left: 80px;
+      width: 20px;
+      height: 5px;
+      background-color: black;
+    }
+
+    .bullet {
+      position: absolute;
+      top: 182px;
+      left: 100px;
+      width: 10px;
+      height: 4px;
+      background-color: red;
+      display: none;
+    }
+
+    @keyframes run {
+      0% { left: 50px; }
+      100% { left: 500px; }
+    }
+
+    @keyframes walk {
+      0% { left: 50px; }
+      100% { left: 300px; }
+    }
+
+    @keyframes jump {
+      0% { top: 150px; }
+      50% { top: 80px; }
+      100% { top: 150px; }
+    }
+
+    @keyframes shoot {
+      0% { left: 100px; }
+      100% { left: 600px; }
+    }
+
+    .run {
+      animation: run 2s linear forwards;
+    }
+
+    .walk {
+      animation: walk 4s linear forwards;
+    }
+
+    .jump {
+      animation: jump 1s ease-in-out;
+    }
+
+    .fire {
+      display: block;
+      animation: shoot 1s linear forwards;
+    }
+
+    button {
+      margin: 10px;
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<h2>🧍 Human Animation with Gun</h2>
+
+<div id="stage">
+  <div id="human" class="human">
+    <div class="head"></div>
+    <div class="body"></div>
+    <div class="legs">
+      <div class="leg"></div>
+      <div class="leg"></div>
+    </div>
+  </div>
+  <div class="gun" id="gun"></div>
+  <div class="bullet" id="bullet"></div>
+</div>
+
+<div>
+  <button onclick="run()">Run</button>
+  <button onclick="walk()">Walk</button>
+  <button onclick="jump()">Jump</button>
+  <button onclick="shoot()">Shoot</button>
+</div>
+
+<script>
+  const human = document.getElementById("human");
+  const bullet = document.getElementById("bullet");
+
+  function resetMovement() {
+    human.classList.remove("run", "walk");
+    void human.offsetWidth;
+  }
+
+  function run() {
+    resetMovement();
+    human.style.top = "150px";
+    human.style.left = "50px";
+    bullet.style.left = "100px";
+    human.classList.add("run");
+  }
+
+  function walk() {
+    resetMovement();
+    human.style.top = "150px";
+    human.style.left = "50px";
+    bullet.style.left = "100px";
+    human.classList.add("walk");
+  }
+
+  function jump() {
+    if (!human.classList.contains("jump")) {
+      human.classList.add("jump");
+      setTimeout(() => {
+        human.classList.remove("jump");
+      }, 1000);
+    }
+  }
+
+  function shoot() {
+    bullet.classList.remove("fire");
+    void bullet.offsetWidth;
+    bullet.classList.add("fire");
+
+    // Reset bullet after animation
+    setTimeout(() => {
+      bullet.classList.remove("fire");
+      bullet.style.left = "100px";
+    }, 1000);
+  }
+</script>
+
+</body>
+</html>

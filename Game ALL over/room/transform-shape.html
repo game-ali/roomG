@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CSS Transform Showcase</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #f0f0f0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+      padding: 40px;
+    }
+
+    .box {
+      width: 150px;
+      height: 150px;
+      background: #4caf50;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      font-weight: bold;
+      transition: transform 0.5s ease;
+    }
+
+    .label {
+      text-align: center;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .translate {
+      transform: translate(30px, 20px);
+    }
+
+    .rotate {
+      transform: rotate(45deg);
+    }
+
+    .scale {
+      transform: scale(1.3);
+    }
+
+    .skew {
+      transform: skew(20deg, 10deg);
+    }
+
+    .matrix {
+      transform: matrix(1, 0.3, 0.2, 1, 20, 10);
+    }
+
+    .perspective {
+      transform: perspective(300px) rotateY(45deg);
+    }
+
+    .rotate3d {
+      transform: rotate3d(1, 1, 0, 45deg);
+    }
+
+    .combined {
+      transform: translate(20px, 20px) rotate(30deg) scale(1.2) skew(10deg, 5deg);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="box translate">Translate</div>
+    <div class="label">translate(30px, 20px)</div>
+  </div>
+
+  <div class="container">
+    <div class="box rotate">Rotate</div>
+    <div class="label">rotate(45deg)</div>
+  </div>
+
+  <div class="container">
+    <div class="box scale">Scale</div>
+    <div class="label">scale(1.3)</div>
+  </div>
+
+  <div class="container">
+    <div class="box skew">Skew</div>
+    <div class="label">skew(20deg, 10deg)</div>
+  </div>
+
+  <div class="container">
+    <div class="box matrix">Matrix</div>
+    <div class="label">matrix(1, 0.3, 0.2, 1, 20, 10)</div>
+  </div>
+
+  <div class="container">
+    <div class="box perspective">Perspective</div>
+    <div class="label">perspective + rotateY</div>
+  </div>
+
+  <div class="container">
+    <div class="box rotate3d">Rotate3D</div>
+    <div class="label">rotate3d(1, 1, 0, 45deg)</div>
+  </div>
+
+  <div class="container">
+    <div class="box combined">Combined</div>
+    <div class="label">translate + rotate + scale + skew</div>
+  </div>
+
+</body>
+</html>

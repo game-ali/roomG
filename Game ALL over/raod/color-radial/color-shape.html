@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSS Shape Gallery</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: sans-serif;
+      background: #111;
+      color: white;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    #prompt {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #222;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      text-align: center;
+      padding: 20px;
+    }
+
+    #gallery {
+      display: none;
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      font-size: 16px;
+      background: #00bcd4;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      color: black;
+    }
+
+    button:hover {
+      background: #0097a7;
+    }
+
+    .shape {
+      width: 150px;
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 12px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.3);
+      color: white;
+    }
+
+    .circle {
+      border-radius: 50%;
+      background: radial-gradient(circle, #000, #333 40%, #000 80%);
+    }
+
+    .ellipse {
+      border-radius: 50% / 30%;
+      background: radial-gradient(ellipse, #000, #333 40%, #000 80%);
+    }
+
+    .square {
+      background: radial-gradient(circle at center, #444, #888);
+    }
+
+    .rectangle {
+      width: 200px;
+      height: 100px;
+      background: radial-gradient(circle at center, #222, #666);
+    }
+
+    .triangle {
+      width: 0;
+      height: 0;
+      border-left: 75px solid transparent;
+      border-right: 75px solid transparent;
+      border-bottom: 150px solid #8b0000;
+      background: none;
+      box-shadow: none;
+    }
+
+    .hexagon {
+      background: linear-gradient(to right, #444, #888);
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    }
+
+    .star {
+      background: linear-gradient(to bottom right, gold, orange);
+      clip-path: polygon(
+        50% 0%, 61% 35%, 98% 35%, 68% 57%,
+        79% 91%, 50% 70%, 21% 91%, 32% 57%,
+        2% 35%, 39% 35%
+      );
+    }
+
+    .heart {
+      background: red;
+      clip-path: polygon(
+        50% 15%, 61% 0%, 100% 0%, 100% 40%,
+        50% 100%, 0% 40%, 0% 0%, 39% 0%
+      );
+    }
+
+    .cloud {
+      background: #fff;
+      border-radius: 50%;
+      width: 100px;
+      height: 60px;
+      box-shadow: 60px 0 #fff, 30px -20px #fff;
+      color: black;
+      box-shadow: none;
+    }
+
+    .vortex {
+      background: radial-gradient(circle at center, #000, #333 40%, #000 80%);
+      border-radius: 50%;
+    }
+
+    .rainbow {
+      background: radial-gradient(circle, red, orange 20%, yellow 40%, green 60%, blue 80%, violet);
+      border-radius: 50%;
+    }
+
+    .fireball {
+      background: radial-gradient(circle, #ff4500, #ff6347 40%, #8b0000);
+      border-radius: 50%;
+    }
+
+    .ice-core {
+      background: radial-gradient(circle, #e0f7fa, #b2ebf2 40%, #00acc1);
+      border-radius: 50%;
+    }
+  </style>
+</head>
+<body>
+  <div id="prompt">
+    <h2>Rotate Screen</h2>
+    <p>Tap below to enter landscape mode and view the shape gallery.</p>
+    <button onclick="enableRotation()">Accept & View</button>
+  </div>
+
+  <div id="gallery">
+    <div class="shape circle">Circle</div>
+    <div class="shape ellipse">Ellipse</div>
+    <div class="shape square">Square</div>
+    <div class="shape rectangle">Rectangle</div>
+    <div class="shape triangle"></div>
+    <div class="shape hexagon">Hexagon</div>
+    <div class="shape star">Star</div>
+    <div class="shape heart">Heart</div>
+    <div class="shape cloud"></div>
+    <div class="shape vortex">Vortex</div>
+    <div class="shape rainbow">Rainbow</div>
+    <div class="shape fireball">Fireball</div>
+    <div class="shape ice-core">Ice Core</div>
+  </div>
+
+  <script>
+    async function enableRotation() {
+      try {
+        if (document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        }
+
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock('landscape');
+        }
+
+        document.getElementById('prompt').style.display = 'none';
+        document.getElementById('gallery').style.display = 'flex';
+      } catch (err) {
+        document.getElementById('prompt').innerHTML = `
+          <h2>Rotation Failed</h2>
+          <p>Your browser may not support orientation locking.<br>
+          <button onclick="startAnyway()">Continue Anyway</button>
+        `;
+        console.error(err);
+      }
+    }
+
+    function startAnyway() {
+      document.getElementById('prompt').style.display = 'none';
+      document.getElementById('gallery').style.display = 'flex';
+    }
+  </script>
+</body>
+</html>

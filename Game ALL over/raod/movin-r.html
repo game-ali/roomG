@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moving Road</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #222;
+    }
+
+    .road {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      background: #333;
+      overflow: hidden;
+    }
+
+    .lane {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 10px;
+      height: 100%;
+      transform: translateX(-50%);
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent 30px,
+        #fff 30px,
+        #fff 60px
+      );
+      animation: scrollLane 1s linear infinite;
+    }
+
+    @keyframes scrollLane {
+      0%   { background-position-y: 0; }
+      100% { background-position-y: 60px; }
+    }
+
+    .side-line {
+      position: absolute;
+      top: 0;
+      width: 6px;
+      height: 100%;
+      background: #fff;
+    }
+
+    .left-line {
+      left: 20%;
+    }
+
+    .right-line {
+      right: 20%;
+    }
+  </style>
+</head>
+<body>
+  <div class="road">
+    <div class="side-line left-line"></div>
+    <div class="lane"></div>
+    <div class="side-line right-line"></div>
+  </div>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moving Road</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #222;
+    }
+
+    .road {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      background: #333;
+      overflow: hidden;
+    }
+
+    .lane {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 10px;
+      height: 100%;
+      transform: translateX(-50%);
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent 30px,
+        #fff 30px,
+        #fff 60px
+      );
+      animation: scrollLane 1s linear infinite;
+    }
+
+    @keyframes scrollLane {
+      0%   { background-position-y: 0; }
+      100% { background-position-y: 60px; }
+    }
+
+    .side-line {
+      position: absolute;
+      top: 0;
+      width: 6px;
+      height: 100%;
+      background: #fff;
+    }
+
+    .left-line {
+      left: 20%;
+    }
+
+    .right-line {
+      right: 20%;
+    }
+  </style>
+</head>
+<body>
+  <div class="road">
+    <div class="side-line left-line"></div>
+    <div class="lane"></div>
+    <div class="side-line right-line"></div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Delivery Mission Game - City Road Edition</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #edf2fa; text-align: center; }
+    #game-container { margin: 30px auto; }
+    #game-canvas { background: #c7e2b7; border: 3px solid #333; border-radius: 16px; }
+    #info-panel {
+      margin: 16px auto;
+      background: #fff;
+      border-radius: 10px;
+      padding: 16px 24px;
+      max-width: 600px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      font-size: 1.08em;
+    }
+    #score, #mission, #confirmation { margin: 10px 0; }
+    #confirmation { color: #238a3b; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>🚚 Delivery Mission Game</h1>
+  <div id="game-container">
+    <canvas id="game-canvas" width="700" height="420"></canvas>
+    <div id="info-panel">
+      <div id="mission"></div>
+      <div id="score">Points: 0</div>
+      <div id="confirmation"></div>
+    </div>
+  </div>
+  <script>
+    // --- Road definition ---
+    // Polyline representing the city road (array of [x, y] points)
+    const roadPath = [
+      [60, 380], [120, 360], [180, 320], [210, 280], // curve up
+      [240, 230], [300, 180], [370, 160], // left curve
+      [460, 160], [540, 210], [560, 270], // right curve
+      [590, 340], [640, 380], // turn right and up
+      [660, 390]
+    ];
+    // Road width in pixels
+    const roadWidth = 60;
+
+    // --- Mission/vehicle state ---
+    let player = { x: roadPath[0][0], y: roadPath[0][1], pathIdx: 0 }; // Start at beginning
+    let destination = { x: roadPath[roadPath.length-1][0], y: roadPath[roadPath.length-1][1] };
+    let mission = { packageType: "Fragile", startTime: null, delivered: false };
+    let points = 0;
+
+    // --- Canvas setup ---
+    const canvas = document.getElementById("game-canvas");
+    const ctx = canvas.getContext("2d");
+
+    // --- Drawing functions ---
+    function drawRoad() {
+      // Draw surrounding city blocks (optional visual)
+      ctx.fillStyle = "#d4cab7";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Draw the road path as a thick curved polyline
+      ctx.save();
+      ctx.strokeStyle = "#555";
+      ctx.lineWidth = roadWidth;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(roadPath[0][0], roadPath[0][1]);
+      for (let i = 1; i < roadPath.length; i++) {
+        ctx.lineTo(roadPath[i][0], roadPath[i][1]);
+      }
+      ctx.stroke();
+
+      // Add road edge
+      ctx.strokeStyle = "#888";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(roadPath[0][0], roadPath[0][1]);
+      for (let i = 1; i < roadPath.length; i++) {
+        ctx.lineTo(roadPath[i][0], roadPath[i][1]);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Draw destination flag
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(destination.x, destination.y, 18, 0, 2*Math.PI);
+      ctx.fillStyle = "#fa4";
+      ctx.fill();
+      ctx.font = "bold 18px Segoe UI";
+      ctx.fillStyle = "#fff";
+      ctx.textAlign = "center";
+      ctx.fillText("🎯", destination.x, destination.y+7);
+      ctx.restore();
+    }
+
+    function drawPlayer() {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(player.x, player.y, 15, 0, 2 * Math.PI);
+      ctx.fillStyle = "#369fe1";
+      ctx.fill();
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.font = "bold 22px Segoe UI";
+      ctx.fillStyle = "#fff";
+      ctx.textAlign = "center";
+      ctx.fillText("🚚", player.x, player.y+8);
+      ctx.restore();
+    }
+
+    function drawScene() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawRoad();
+      drawPlayer();
+    }
+
+    // --- Utility: Road collision (restrict movement to road) ---
+    function isOnRoad(x, y) {
+      // Find nearest segment on the polyline
+      for (let i = 0; i < roadPath.length-1; i++) {
+        const ax = roadPath[i][0], ay = roadPath[i][1];
+        const bx = roadPath[i+1][0], by = roadPath[i+1][1];
+        // Project point onto segment
+        const dx = bx - ax, dy = by - ay;
+        const lenSq = dx*dx + dy*dy;
+        const t = Math.max(0, Math.min(1, ((x-ax)*dx + (y-ay)*dy) / lenSq));
+        const projX = ax + t*dx, projY = ay + t*dy;
+        const dist = Math.sqrt((projX-x)**2 + (projY-y)**2);
+        if (dist < roadWidth/2-2) return true;
+      }
+      return false;
+    }
+
+    // --- Movement logic ---
+    document.addEventListener('keydown', function(e) {
+      if (mission.delivered) return;
+      let dx = 0, dy = 0, speed = 8;
+      if (e.key === "ArrowUp") dy = -speed;
+      else if (e.key === "ArrowDown") dy = speed;
+      else if (e.key === "ArrowLeft") dx = -speed;
+      else if (e.key === "ArrowRight") dx = speed;
+
+      // Try moving, but only if inside canvas
+      let newX = Math.max(0, Math.min(canvas.width, player.x + dx));
+      let newY = Math.max(0, Math.min(canvas.height, player.y + dy));
+
+      // Only move if on road
+      if (isOnRoad(newX, newY)) {
+        player.x = newX;
+        player.y = newY;
+        drawScene();
+        checkDelivery();
+      }
+    });
+
+    // --- Delivery check ---
+    function checkDelivery() {
+      // Arrived at destination?
+      let dist = Math.hypot(player.x - destination.x, player.y - destination.y);
+      if (dist < 22 && !mission.delivered) {
+        mission.delivered = true;
+        let timeTaken = Math.floor((Date.now() - mission.startTime)/1000);
+        let distTraveled = Math.floor(pathDistance());
+        // Scoring
+        let distBonus = Math.max(0, 40 - Math.floor(distTraveled/20));
+        let timeBonus = Math.max(0, 30 - timeTaken);
+        let packageBonus = mission.packageType === "Fragile" ? 15 : (mission.packageType === "Priority" ? 10 : 0);
+        let earned = distBonus + timeBonus + packageBonus + 20;
+        points += earned;
+        showConfirmation(`Delivered! <br>Earned <b>${earned} points</b>.<br>
+          Distance Bonus: ${distBonus} | Time Bonus: ${timeBonus} | Package Bonus: ${packageBonus}`);
+        updateScore();
+        setTimeout(() => newMission(), 2000);
+      }
+    }
+
+    function showConfirmation(msg) {
+      document.getElementById('confirmation').innerHTML = msg;
+    }
+    function updateScore() {
+      document.getElementById('score').innerHTML = "Points: " + points;
+    }
+
+    // --- Mission setup ---
+    function newMission() {
+      // Reset player to start
+      player.x = roadPath[0][0];
+      player.y = roadPath[0][1];
+      player.pathIdx = 0;
+      mission.packageType = ["Standard", "Priority", "Fragile"][Math.floor(Math.random()*3)];
+      mission.startTime = Date.now();
+      mission.delivered = false;
+      document.getElementById('mission').innerHTML =
+        `Mission: Deliver a <b>${mission.packageType}</b> package to the destination 🎯.<br>
+        Use arrow keys to drive along the road.`;
+      document.getElementById('confirmation').innerHTML = "";
+      drawScene();
+    }
+
+    // --- Utility: Estimate distance traveled along road polyline ---
+    function pathDistance() {
+      let dist = 0, prevX = roadPath[0][0], prevY = roadPath[0][1];
+      for (let i = 1; i < roadPath.length; i++) {
+        dist += Math.hypot(roadPath[i][0] - prevX, roadPath[i][1] - prevY);
+        prevX = roadPath[i][0]; prevY = roadPath[i][1];
+      }
+      return dist;
+    }
+
+    // --- Start game ---
+    newMission();
+  </script>
+</body>
+</html>

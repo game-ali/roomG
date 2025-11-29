@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Shape Snipper</title>
+  <link rel="stylesheet" href="style.css" />
+  <style >
+    body {
+  font-family: sans-serif;
+  text-align: center;
+  background: #f9f9f9;
+  padding: 20px;
+}
+
+canvas {
+  border: 2px solid #333;
+  margin-top: 20px;
+  cursor: crosshair;
+}
+
+#downloadBtn {
+  margin-top: 20px;
+  padding: 10px 20px;
+  font-size: 16px;
+}
+
+select {
+  margin: 10px;
+  padding: 5px;
+}
+
+  </style>
+</head>
+<body>
+  <h1>🖌️ Smart Shape Snipper</h1>
+  <input type="file" id="imageUpload" accept="image/*" />
+  
+  <label for="shapeSelect">Choose shape:</label>
+  <select id="shapeSelect">
+    <option value="rectangle">Rectangle</option>
+    <option value="square">Square</option>
+    <option value="circle">Circle</option>
+    <option value="triangle">Triangle</option>
+  </select>
+
+  <canvas id="canvas"></canvas>
+  <button id="downloadBtn" disabled>Download Shape</button>
+
+  <script >
+    const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const imageUpload = document.getElementById("imageUpload");
+const shapeSelect = document.getElementById("shapeSelect");
+const downloadBtn = document.getElementById("downloadBtn");
+
+let img = new Image();
+let startX, startY, endX, endY;
+let isDrawing = false;
+let shapeData = null;
+
+imageUpload.addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function (event) {
+    img.onload = () => {
+      canvas.width = img.width;
+      canvas.height = img.height;
+      ctx.drawImage(img, 0, 0);
+    };
+    img.src = event.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+canvas.addEventListener("mousedown", (e) => {
+  const rect = canvas.getBoundingClientRect();
+  startX = e.clientX - rect.left;
+  startY = e.clientY - rect.top;
+  isDrawing = true;
+});
+
+canvas.addEventListener("mousemove", (e) => {
+  if (!isDrawing) return;
+
+  const rect = canvas.getBoundingClientRect();
+  endX = e.clientX - rect.left;
+  endY = e.clientY - rect.top;
+
+  const shape = shapeSelect.value;
+  const width = endX - startX;
+  const height = endY - startY;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, 0, 0);
+  ctx.strokeStyle = "blue";
+  ctx.lineWidth = 2;
+
+  switch (shape) {
+    case "rectangle":
+      ctx.strokeRect(startX, startY, width, height);
+      shapeData = { type: "rect", x: startX, y: startY, w: width, h: height };
+      break;
+    case "square":
+      const side = Math.min(Math.abs(width), Math.abs(height));
+      ctx.strokeRect(startX, startY, side * Math.sign(width), side * Math.sign(height));
+      shapeData = { type: "rect", x: startX, y: startY, w: side, h: side };
+      break;
+    case "circle":
+      const radius = Math.sqrt(width * width + height * height) / 2;
+      const centerX = startX + width / 2;
+      const centerY = startY + height / 2;
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+      ctx.stroke();
+      shapeData = { type: "circle", x: centerX, y: centerY, r: radius };
+      break;
+    case "triangle":
+      ctx.beginPath();
+      ctx.moveTo(startX, endY);
+      ctx.lineTo((startX + endX) / 2, startY);
+      ctx.lineTo(endX, endY);
+      ctx.closePath();
+      ctx.stroke();
+      shapeData = {
+        type: "triangle",
+        points: [
+          { x: startX, y: endY },
+          { x: (startX + endX) / 2, y: startY },
+          { x: endX, y: endY },
+        ],
+      };
+      break;
+  }
+
+  downloadBtn.disabled = false;
+});
+
+canvas.addEventListener("mouseup", () => {
+  isDrawing = false;
+});
+
+downloadBtn.addEventListener("click", () => {
+  if (!shapeData) return;
+
+  const tempCanvas = document.createElement("canvas");
+  const tempCtx = tempCanvas.getContext("2d");
+
+  if (shapeData.type === "rect") {
+    tempCanvas.width = Math.abs(shapeData.w);
+    tempCanvas.height = Math.abs(shapeData.h);
+    tempCtx.drawImage(
+      img,
+      shapeData.x,
+      shapeData.y,
+      shapeData.w,
+      shapeData.h,
+      0,
+      0,
+      shapeData.w,
+      shapeData.h
+    );
+  } else if (shapeData.type === "circle") {
+    const r = shapeData.r;
+    tempCanvas.width = r * 2;
+    tempCanvas.height = r * 2;
+    tempCtx.beginPath();
+    tempCtx.arc(r, r, r, 0, 2 * Math.PI);
+    tempCtx.clip();
+    tempCtx.drawImage(
+      img,
+      shapeData.x - r,
+      shapeData.y - r,
+      r * 2,
+      r * 2,
+      0,
+      0,
+      r * 2,
+      r * 2
+    );
+  } else if (shapeData.type === "triangle") {
+    const bounds = getTriangleBounds(shapeData.points);
+    tempCanvas.width = bounds.w;
+    tempCanvas.height = bounds.h;
+    tempCtx.beginPath();
+    tempCtx.moveTo(shapeData.points[0].x - bounds.x, shapeData.points[0].y - bounds.y);
+    tempCtx.lineTo(shapeData.points[1].x - bounds.x, shapeData.points[1].y - bounds.y);
+    tempCtx.lineTo(shapeData.points[2].x - bounds.x, shapeData.points[2].y - bounds.y);
+    tempCtx.closePath();
+    tempCtx.clip();
+    tempCtx.drawImage(
+      img,
+      bounds.x,
+      bounds.y,
+      bounds.w,
+      bounds.h,
+      0,
+      0,
+      bounds.w,
+      bounds.h
+    );
+  }
+
+  const link = document.createElement("a");
+  link.download = "shape-snipped.png";
+  link.href = tempCanvas.toDataURL();
+  link.click();
+});
+
+function getTriangleBounds(points) {
+  const xs = points.map(p => p.x);
+  const ys = points.map(p => p.y);
+  const x = Math.min(...xs);
+  const y = Math.min(...ys);
+  const w = Math.max(...xs) - x;
+  const h = Math.max(...ys) - y;
+  return { x, y, w, h };
+}
+
+  </script>
+</body>
+</html>

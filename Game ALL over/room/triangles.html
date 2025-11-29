@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Triangle Types and Angles</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #f0f0f0;
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 40px;
+      justify-content: center;
+    }
+
+    .triangle-container {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      width: 300px;
+      text-align: center;
+    }
+
+    svg {
+      width: 100%;
+      height: 200px;
+    }
+
+    .angles {
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    h3 {
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="triangle-container">
+    <h3>Equilateral Triangle</h3>
+    <svg viewBox="0 0 200 200">
+      <polygon points="100,20 20,180 180,180" fill="#4caf50" />
+    </svg>
+    <div class="angles">Angles: 60°, 60°, 60°</div>
+  </div>
+
+  <div class="triangle-container">
+    <h3>Isosceles Triangle</h3>
+    <svg viewBox="0 0 200 200">
+      <polygon points="100,20 40,180 160,180" fill="#2196f3" />
+    </svg>
+    <div class="angles">Angles: ~70°, ~70°, ~40°</div>
+  </div>
+
+  <div class="triangle-container">
+    <h3>Scalene Triangle</h3>
+    <svg viewBox="0 0 200 200">
+      <polygon points="30,180 170,180 120,40" fill="#ff9800" />
+    </svg>
+    <div class="angles">Angles: ~30°, ~60°, ~90°</div>
+  </div>
+
+  <div class="triangle-container">
+    <h3>Right Triangle</h3>
+    <svg viewBox="0 0 200 200">
+      <polygon points="20,180 180,180 20,60" fill="#e91e63" />
+    </svg>
+    <div class="angles">Angles: 90°, ~45°, ~45°</div>
+  </div>
+
+</body>
+</html>

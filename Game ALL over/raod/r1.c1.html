@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Circular Road Animation</title>
+  <style>
+    body {
+      background: #1e1e2f;
+      color: white;
+      text-align: center;
+      font-family: sans-serif;
+      padding: 20px;
+    }
+
+    canvas {
+      background: #2c2c3f;
+      border: 2px solid white;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🌀 Circular Road Animation</h1>
+  <canvas id="circleCanvas" width="500" height="500"></canvas>
+
+  <script>
+    const canvas = document.getElementById('circleCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    const radius = 150;
+    let angle = 0;
+
+    function drawScene() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw circular road
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = 'gray';
+      ctx.lineWidth = 10;
+      ctx.stroke();
+
+      // Calculate object position
+      const x = centerX + radius * Math.cos(angle);
+      const y = centerY + radius * Math.sin(angle);
+
+      // Draw moving object
+      ctx.beginPath();
+      ctx.arc(x, y, 15, 0, Math.PI * 2);
+      ctx.fillStyle = 'red';
+      ctx.fill();
+      ctx.fillText("", x, y)
+       ctx.fillRect(50, 30, 100, 80); // Draws a blue square
+
+      angle += 0.02; // Speed of rotation
+      requestAnimationFrame(drawScene);
+    }
+
+    drawScene();
+  </script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Network Lockout Timer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f7f7f7;
+      text-align: center;
+      margin-top: 50px;
+    }
+    #lockout-panel {
+      display: none;
+      background: #ffe0e0;
+      border: 2px solid #d22;
+      padding: 30px;
+      margin: 30px auto;
+      max-width: 400px;
+      border-radius: 12px;
+    }
+    #timer {
+      font-size: 2em;
+      margin: 20px 0;
+    }
+    input, button {
+      font-size: 1em;
+      margin: 8px;
+      padding: 6px 12px;
+    }
+    #schedule-info {
+      font-size: 0.9em;
+      color: #555;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Network Lockout Timer</h1>
+  <div id="main-panel">
+    <label>
+      Set Lockout Duration (minutes): <input type="number" id="duration" value="30" min="1" max="180">
+    </label>
+    <br>
+    <button onclick="startLockout()">Start Lockout</button>
+    <hr>
+    <h3>Optional: Schedule Lockouts</h3>
+    <label>
+      Sleep Start: <input type="time" id="sleepStart">
+    </label>
+    <label>
+      Sleep End: <input type="time" id="sleepEnd">
+    </label>
+    <button onclick="scheduleSleepLockout()">Schedule Sleep Lockout</button>
+    <br>
+    <label>
+      Calendar Event Lockout (HH:MM-HH:MM): <input type="text" id="calendarEvent" placeholder="21:00-22:30">
+    </label>
+    <button onclick="scheduleEventLockout()">Schedule Event Lockout</button>
+    <div id="schedule-info"></div>
+  </div>
+
+  <div id="lockout-panel">
+    <h2>Network Disabled!</h2>
+    <div id="timer"></div>
+    <p>
+      <b>Airplane mode simulated. Please manually enable airplane mode or turn off Wi-Fi/data.</b>
+    </p>
+    <button id="override-btn" disabled onclick="endLockout()">Unlock Network</button>
+    <div id="lockout-msg"></div>
+  </div>
+
+  <script>
+    let lockoutEnd = null, overrideDelay = 10; // seconds before Unlock enabled
+    let overrideTimer = null, lockoutTimer = null;
+
+    function startLockout(duration=null) {
+      // Get duration in minutes
+      let minutes = duration || parseInt(document.getElementById('duration').value, 10);
+      if (isNaN(minutes) || minutes < 1) minutes = 30;
+      lockoutEnd = Date.now() + minutes * 60 * 1000;
+      document.getElementById('main-panel').style.display = 'none';
+      document.getElementById('lockout-panel').style.display = 'block';
+      document.getElementById('override-btn').disabled = true;
+      document.getElementById('lockout-msg').innerText = `Unlock button enabled in ${overrideDelay} seconds.`;
+      startLockoutCountdown();
+      startOverrideCountdown();
+    }
+
+    function startLockoutCountdown() {
+      lockoutTimer && clearInterval(lockoutTimer);
+      lockoutTimer = setInterval(() => {
+        let left = Math.max(0, Math.floor((lockoutEnd - Date.now()) / 1000));
+        let min = Math.floor(left / 60), sec = left % 60;
+        document.getElementById('timer').innerText = `${min}:${sec < 10 ? '0' : ''}${sec}`;
+        if (left <= 0) {
+          endLockout();
+        }
+      }, 1000);
+    }
+
+    function startOverrideCountdown() {
+      overrideTimer && clearTimeout(overrideTimer);
+      let btn = document.getElementById('override-btn');
+      btn.disabled = true;
+      let msg = document.getElementById('lockout-msg');
+      let delay = overrideDelay;
+      msg.innerText = `Unlock button enabled in ${delay} seconds.`;
+      let interval = setInterval(() => {
+        delay--;
+        msg.innerText = `Unlock button enabled in ${delay} seconds.`;
+        if (delay <= 0) {
+          clearInterval(interval);
+          btn.disabled = false;
+          msg.innerText = "You may unlock early now (not recommended).";
+        }
+      }, 1000);
+    }
+
+    function endLockout() {
+      lockoutEnd = null;
+      document.getElementById('main-panel').style.display = 'block';
+      document.getElementById('lockout-panel').style.display = 'none';
+      lockoutTimer && clearInterval(lockoutTimer);
+      overrideTimer && clearTimeout(overrideTimer);
+    }
+
+    // Sleep lockout: triggers at set sleep time
+    function scheduleSleepLockout() {
+      let start = document.getElementById('sleepStart').value;
+      let end = document.getElementById('sleepEnd').value;
+      if (!start || !end) {
+        alert("Set both sleep start and end times.");
+        return;
+      }
+      scheduleInfo("Sleep lockout scheduled.");
+      scheduleTimeLockout(start, end, "Sleep Lockout");
+    }
+
+    // Calendar event lockout: triggers at set event time
+    function scheduleEventLockout() {
+      let val = document.getElementById('calendarEvent').value;
+      let match = val.match(/^(\d{2}:\d{2})-(\d{2}:\d{2})$/);
+      if (!match) {
+        alert("Enter event time in format HH:MM-HH:MM");
+        return;
+      }
+      scheduleInfo("Calendar event lockout scheduled.");
+      scheduleTimeLockout(match[1], match[2], "Event Lockout");
+    }
+
+    function scheduleInfo(msg) {
+      document.getElementById('schedule-info').innerText = msg;
+    }
+
+    // Schedules lockout for a time window, runs check every minute
+    function scheduleTimeLockout(start, end, label) {
+      let now = new Date();
+      let [sh, sm] = start.split(':').map(Number);
+      let [eh, em] = end.split(':').map(Number);
+
+      function checkAndLock() {
+        let d = new Date();
+        let minsNow = d.getHours() * 60 + d.getMinutes();
+        let minsStart = sh * 60 + sm;
+        let minsEnd = eh * 60 + em;
+        // Handle overnight sleep schedule
+        let inLockout = minsStart < minsEnd
+          ? (minsNow >= minsStart && minsNow < minsEnd)
+          : (minsNow >= minsStart || minsNow < minsEnd);
+        if (inLockout && !lockoutEnd) {
+          startLockout((minsEnd - minsNow + 1440) % 1440 / 60);
+          scheduleInfo(label + " active now!");
+        }
+      }
+      setInterval(checkAndLock, 60 * 1000); // check every minute
+      checkAndLock();
+    }
+  </script>
+</body>
+</html>
